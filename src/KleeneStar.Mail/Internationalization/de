@@ -1,0 +1,53 @@
+﻿# de-DE language resource file
+plugin.name=KleeneStar.Mail
+plugin.description=Ausgehende Mails für die KleeneStar-Plattform: ein Postausgang, der über SMTP mit Wiederholungen versendet wird, und die Automationsaktion email.
+
+automation.action.email=email <assignee, reporter, watchers, Konten oder Adressen>: <Betreff> | <Text>
+
+mail.title=Mail
+mail.api.title=Postausgang
+mail.description=Mails werden in einen Postausgang geschrieben und von einem Hintergrunddienst versendet; solange der Mailserver nicht erreichbar ist, wird es erneut versucht. Der Mailserver wird in den Einstellungen unter Plugins:kleenestar.mail:Smtp konfiguriert, das Passwort über die Umgebungsvariable WEBEXPRESS_Plugins__kleenestar.mail__Smtp__Password.
+mail.unconfigured=Es ist kein Mailserver konfiguriert. Mails warten im Postausgang, bis ein Host und eine Absenderadresse gesetzt sind.
+mail.setting=Einstellung
+mail.value=Wert
+mail.server=Mailserver
+mail.security=Verbindungssicherheit
+mail.sender=Absender
+mail.account=Konto
+mail.account.none=keines (ohne Anmeldung)
+mail.password=Passwort
+mail.password.set=gesetzt
+mail.password.unset=nicht gesetzt
+mail.attempts=Versuche je Mail
+mail.outbox.heading=Postausgang
+mail.outbox.summary={0} wartend, {1} versendet, {2} aufgegeben
+mail.outbox.created=Geschrieben
+mail.outbox.recipients=Empfänger
+mail.outbox.subject=Betreff
+mail.outbox.state=Status
+mail.outbox.error=Letzter Fehler
+mail.state.pending=Wartend
+mail.state.sent=Versendet
+mail.state.failed=Aufgegeben
+mail.test.heading=Testmail
+mail.test.recipient=Empfänger
+mail.test.help=Die Testmail wird sofort versendet, am Postausgang vorbei.
+mail.test.send=Testmail senden
+mail.test.sent=Der Mailserver hat die Testmail an {0} angenommen.
+mail.test.failed=Die Testmail konnte nicht versendet werden.
+mail.test.address=Bitte eine E-Mail-Adresse eingeben.
+mail.test.unconfigured=Es ist kein Mailserver konfiguriert.
+
+# graphical rule editor
+automation.action.email.label=E-Mail senden
+automation.action.email.description=Sendet eine E-Mail über den Postausgang an Personen des Objekts oder an Adressen.
+automation.action.email.summary={recipients}: {subject}
+automation.action.email.recipients=Empfänger
+automation.action.email.recipients.help=assignee, reporter, watchers, Kontonamen oder E-Mail-Adressen, durch Kommas getrennt.
+automation.action.email.recipients.placeholder=assignee, team@example.com
+automation.action.email.subject=Betreff
+automation.action.email.text=Text
+
+# problems, as the reader is told them
+mail.problem.resend=Nur eine aufgegebene Mail wird erneut gesendet.
+mail.outbox.attempts=Versuche

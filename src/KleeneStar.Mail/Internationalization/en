@@ -1,0 +1,53 @@
+﻿# en-US language resource file
+plugin.name=KleeneStar.Mail
+plugin.description=Outgoing mail for the KleeneStar platform: an outbox sent over SMTP with retries, and the automation action email.
+
+automation.action.email=email <assignee, reporter, watchers, accounts or addresses>: <subject> | <text>
+
+mail.title=Mail
+mail.api.title=Outbox
+mail.description=Mails are written into an outbox and sent by a worker; while the mail server cannot be reached they are tried again. The mail server is configured in the settings under Plugins:kleenestar.mail:Smtp, the password by the environment variable WEBEXPRESS_Plugins__kleenestar.mail__Smtp__Password.
+mail.unconfigured=No mail server is configured. Mails wait in the outbox until a host and a sender address are set.
+mail.setting=Setting
+mail.value=Value
+mail.server=Mail server
+mail.security=Connection security
+mail.sender=Sender
+mail.account=Account
+mail.account.none=none (no sign-in)
+mail.password=Password
+mail.password.set=set
+mail.password.unset=not set
+mail.attempts=Attempts per mail
+mail.outbox.heading=Outbox
+mail.outbox.summary={0} waiting, {1} sent, {2} given up
+mail.outbox.created=Written
+mail.outbox.recipients=Recipients
+mail.outbox.subject=Subject
+mail.outbox.state=State
+mail.outbox.error=Last error
+mail.state.pending=Waiting
+mail.state.sent=Sent
+mail.state.failed=Given up
+mail.test.heading=Test mail
+mail.test.recipient=Recipient
+mail.test.help=The test mail is sent right away, past the outbox.
+mail.test.send=Send test mail
+mail.test.sent=The mail server took the test mail to {0}.
+mail.test.failed=The test mail could not be sent.
+mail.test.address=Enter an e-mail address.
+mail.test.unconfigured=No mail server is configured.
+
+# graphical rule editor
+automation.action.email.label=Send an email
+automation.action.email.description=Sends an email through the outbox to people of the object or to addresses.
+automation.action.email.summary={recipients}: {subject}
+automation.action.email.recipients=Recipients
+automation.action.email.recipients.help=assignee, reporter, watchers, account names or email addresses, separated by commas.
+automation.action.email.recipients.placeholder=assignee, team@example.com
+automation.action.email.subject=Subject
+automation.action.email.text=Text
+
+# problems, as the reader is told them
+mail.problem.resend=Only a mail that was given up is sent again.
+mail.outbox.attempts=Attempts
