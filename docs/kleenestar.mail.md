@@ -59,6 +59,14 @@ is taken as written. Nobody to write to is no failure, as a notification to nobo
 Without a text the mail names the object (`KEY summary`). Saving refuses a missing subject and a
 recipient that is neither a role, an account nor an address.
 
+## Notification mails
+
+The core sends no notification mail itself. The plugin contributes `NotificationMailSender`
+(`INotificationMailSender`, collected by the core's `NotificationMailManager`), which puts each mail into the
+outbox with the source `notification`. It is available only while a server is configured. Without the plugin
+or the server, *Profile → Notifications* shows no e-mail switches; stored choices are kept and apply again.
+Password reset mail is not affected, it uses WebExpress's `WebExpress:Email`.
+
 ## Administration
 
 *Settings → System → Mail* (`/settings/mail`) is for administrators (`MailAuthorization`, fail
