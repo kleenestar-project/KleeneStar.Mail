@@ -1,5 +1,6 @@
 using KleeneStar.Core;
 using KleeneStar.Mail.WebMail;
+using KleeneStar.Mail.WebMail.Inbound;
 using KleeneStar.Mail.WebManager;
 using WebExpress.WebCore.WebComponent;
 
@@ -13,6 +14,7 @@ namespace KleeneStar.Mail
     public static class MailHub
     {
         private static MailManager _mailManager;
+        private static InboundMailManager _inboundMailManager;
 
         /// <summary>
         /// Gets the component hub the plugin's manager is registered with.
@@ -23,6 +25,21 @@ namespace KleeneStar.Mail
         /// Gets the manager of the outbox.
         /// </summary>
         public static IMailManager MailManager => _mailManager ??= (ComponentHub ?? CoreHub.ComponentHub)?.GetComponentManager<MailManager>();
+
+        /// <summary>
+        /// Gets the intake of incoming mail.
+        /// </summary>
+        public static IInboundMailManager InboundMailManager => _inboundMailManager ??= (ComponentHub ?? CoreHub.ComponentHub)?.GetComponentManager<InboundMailManager>();
+
+        /// <summary>
+        /// Gets or sets the mailbox the intake reads.
+        /// </summary>
+        public static ImapSettings Imap { get; set; } = new();
+
+        /// <summary>
+        /// Gets or sets what opens the mailbox.
+        /// </summary>
+        public static IMailboxClient Mailbox { get; set; } = new ImapClient();
 
         /// <summary>
         /// Gets or sets the settings in effect: the mail server and the retry policy.

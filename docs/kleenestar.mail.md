@@ -1,6 +1,7 @@
-# Outgoing mail
+# Mail
 
-The mail plugin `kleenestar.mail` sends the mails of the installation. It is the first writer
+The mail plugin `kleenestar.mail` sends the mails of the installation and takes incoming ones
+(*Incoming mail* below). It is the first writer
 of mail in KleeneStar: notifications inside the application stay in the notification center,
 and a mail is what leaves it.
 
@@ -77,3 +78,89 @@ variables, not on the page: the password belongs in an environment variable.
 
 `/kleenestar/kleenestar.mail/api/1/mail`: `GET` the newest 200 mails (`?state=`), `POST
 {"address"}` a test mail, `PUT {"id"}` a given up mail again; all for administrators only (403).
+
+
+## Incoming mail
+
+A new mail in the mailbox becomes an object, a reply becomes a comment.
+
+### Mailbox
+
+```json
+"Plugins": { "kleenestar.mail": { "Imap": {
+  "Host": "imap.example.com", "Port": 993, "UserName": "support@example.com",
+  "Address": "support@example.com", "AuthservId": "mx.example.com",
+  "MaxMessageMegabytes": 25, "PerSenderPerHour": 20, "IntervalSeconds": 60 } } }
+```
+
+The password belongs in `WEBEXPRESS_Plugins__kleenestar.mail__Imap__Password`. IMAP with TLS
+from the first byte and a password sign-in, without a library; no OAuth2, no POP3, no own SMTP
+server, no encrypted mails. `Address` becomes the `Reply-To` of outgoing mails, and mails from it
+(or from `Smtp:From`) are ignored. *Settings -> System -> Mail* tests the connection.
+
+The `InboundWorker` reads under the cluster lock `kleenestar.mail.inbound`. It takes the
+**unread** mails of the folders the intakes name (50 per folder and run), records each and only
+then marks it read. A mail somebody read in a mail program before is not taken. A mail in such a
+folder that no intake takes is marked read too and logged as ignored, so the folder should be the
+intake's alone.
+
+### Intakes
+
+*Workspace menu -> Mail intakes*, for **administrators of the installation**: the mailbox is one
+for all workspaces, and an intake writes as whoever saved it. An intake names a folder, optionally
+a recipient address, a class, and whether unknown senders are accepted. Two intakes cannot name
+the same folder and address; one with an address goes before one without. Adding, changing and
+removing an intake is recorded in the audit log (`InboundMailManager.Connect`); an intake removed
+with its workspace or class is not recorded on its own.
+
+### Mapping
+
+The *Mapping* tab of a saved intake is the block editor of the import (`ImportMapping`,
+`kleenestar.import.md`): assign, compose, translate, remember, decide, leave out, refuse. A mail
+is its one row with the columns `from`, `domain`, `to`, `subject`, `text` (the first 65,000
+characters) and `known`. It fills summary, description, assignee and class fields of **new**
+objects; replies stay comments. Summary and description no block fills come from subject and text,
+so no mapping behaves as before. Required fields are not enforced. A skipped mail is logged as
+ignored; a refusal or a value that is none rejects it before anything is written; both can be
+processed again after the mapping was corrected. The class of an intake cannot change to one its
+mapping does not fit. Everything but `known` is written by the sender: rules that steer assignee
+or priority should ask for it. `GET`/`POST .../inboxes/{workspacekey}/mapping`.
+
+### Who writes
+
+`From` is whatever the writer typed. A sender is an account only when the topmost
+`Authentication-Results` header of the server named by `AuthservId` reports `dmarc=pass` for the
+sender's domain and exactly one account has the address. **The mail server must remove foreign
+headers carrying its name** (RFC 8601). Without `AuthservId` nobody is recognized.
+
+- A known sender writes with their own permissions; a locked account is refused.
+- An unknown sender is refused, or - if the intake accepts them - written by the intake's owner,
+  who must still be an administrator, with the address in the text. Such a sender comments only an
+  object their own mail created or that was mailed to them (by `In-Reply-To`/`References`), in the
+  intake's workspace; naming a key is not enough.
+
+### What a mail becomes
+
+The object is found by `In-Reply-To`/`References` (mails this installation sent or took), else by
+`[KEY]` in the subject. Found: a public comment with the quoted conversation and signature cut
+off; files are attached when the writer may change the object. Not found: a new object of the
+intake's class - subject as summary (64 characters), text as description, files as attachments,
+the class's default security level, the entry state of its workflows. HTML becomes plain text.
+
+Automatic mails (`Auto-Submitted`, bounces, lists) are ignored, and one sender is limited per
+hour. The ids of object and comment are recorded before they are written, so a repeated attempt
+writes nothing twice. A failure is tried five times.
+
+Outgoing mails about an object carry `[KEY]` in the subject while a mailbox is configured; the
+core's notification mails name the key as well.
+
+### Log and automation
+
+`InboundMail` (transfer: excluded; `MailInbox` travels with its workspace) keeps sender, subject,
+state and reason, and the original until the mail is processed; refused, ignored and failed ones
+can be processed again from the intake page until the retention removes them. Every processed
+mail raises the automation trigger `mail.received` (subjects `created` or `replied`, and the
+intake's name).
+
+`/kleenestar/kleenestar.mail/api/1/inboxes/{workspacekey}` (`GET`, `POST`, `.../delete`,
+`.../retry`) and `POST /api/1/mail/imap` (connection test), administrators only.

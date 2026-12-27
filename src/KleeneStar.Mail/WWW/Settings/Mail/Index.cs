@@ -193,6 +193,38 @@ namespace KleeneStar.Mail.WWW.Settings.Mail
                 Color = _ => new PropertyColorButton(TypeColorButton.Primary)
             });
             panel.AddPrimary(form);
+
+            AddIncoming(renderContext, panel);
+        }
+
+        /// <summary>
+        /// Adds the mailbox in effect and the test of its connection.
+        /// </summary>
+        private static void AddIncoming(IRenderContext renderContext, IControlWebAppMain panel)
+        {
+            var imap = MailHub.Imap;
+            var server = imap.IsConfigured ? $"{imap.Host}:{imap.Port} ({imap.UserName})" : I18N.Translate(renderContext, "kleenestar.mail:imap.unconfigured");
+
+            panel.AddPrimary(new ControlText()
+            {
+                Text = _ => "kleenestar.mail:imap.heading",
+                Format = _ => TypeFormatText.H5,
+                Margin = _ => new PropertySpacingMargin(PropertySpacing.Space.None, PropertySpacing.Space.None, PropertySpacing.Space.Four, PropertySpacing.Space.Two)
+            });
+            panel.AddPrimary(new ControlText() { Text = _ => server, TextColor = _ => new PropertyColorText(TypeColorText.Secondary) });
+
+            var form = new ControlDataForm("kleenestar-mail-imap-form")
+            {
+                ServiceFactory = _ => DataServiceDescriptor.FormData(CoreHub.GetUri<global::KleeneStar.Mail.WWW.Api._1_.Mail.Imap>()?.ToString()),
+                Method = _ => RequestMethod.POST
+            };
+
+            form.AddPrimaryButton(new ControlFormItemButtonSubmit()
+            {
+                Text = _ => "kleenestar.mail:imap.test",
+                Icon = _ => new IconPlug()
+            });
+            panel.AddPrimary(form);
         }
     }
 }

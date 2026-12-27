@@ -1,3 +1,4 @@
+using KleeneStar.Core;
 using KleeneStar.Mail.WebMail;
 using KleeneStar.Model;
 using KleeneStar.Model.Entities;
@@ -85,7 +86,7 @@ namespace KleeneStar.Mail.WebManager
                 Id = Guid.NewGuid(),
                 Key = string.IsNullOrWhiteSpace(request.Key) ? null : request.Key.Trim(),
                 Recipients = string.Join(", ", recipients),
-                Subject = MailAddresses.OneLine(request.Subject, 998),
+                Subject = MailAddresses.OneLine(WithKey(request), 998),
                 Body = body.Length > MaxBody ? body[..MaxBody] : body,
                 Source = MailAddresses.OneLine(request.Source, 64),
                 WorkspaceId = request.WorkspaceId,
@@ -94,6 +95,23 @@ namespace KleeneStar.Mail.WebManager
                 NextAttempt = now,
                 Created = now
             });
+        }
+
+        /// <summary>
+        /// Names the object in the subject, so a reply finds it even when its references are gone.
+        /// </summary>
+        private static string WithKey(MailRequest request)
+        {
+            var subject = request.Subject ?? string.Empty;
+
+            if (request.ObjectId is not Guid objectId || MailHub.Imap?.IsConfigured != true)
+            {
+                return subject;
+            }
+
+            var key = CoreHub.ObjectManager.GetObject(objectId)?.Key;
+
+            return key is null || subject.Contains($"[{key}]", StringComparison.OrdinalIgnoreCase) ? subject : $"{subject} [{key}]";
         }
 
         /// <summary>
@@ -220,7 +238,8 @@ namespace KleeneStar.Mail.WebManager
                     Id = message.Id,
                     To = [.. message.Recipients.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)],
                     Subject = message.Subject,
-                    Body = message.Body
+                    Body = message.Body,
+                    ReplyTo = MailHub.Imap?.IsConfigured == true ? MailHub.Imap.Address : null
                 });
 
                 message.State = MailMessageState.Sent;

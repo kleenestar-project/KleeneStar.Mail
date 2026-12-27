@@ -1,5 +1,6 @@
 using KleeneStar.Core;
 using KleeneStar.Mail.WebMail;
+using KleeneStar.Mail.WebMail.Inbound;
 using Microsoft.Extensions.Primitives;
 using System;
 using WebExpress.WebCore;
@@ -41,6 +42,7 @@ namespace KleeneStar.Mail
         private readonly IHttpServerContext _httpServerContext;
         private IDisposable _settingsWatch;
         private MailWorker _worker;
+        private InboundWorker _inboundWorker;
 
         /// <summary>
         /// Initializes a new instance of the class. Invoked by WebExpress via reflection.
@@ -54,6 +56,7 @@ namespace KleeneStar.Mail
             _httpServerContext = httpServerContext;
             MailHub.ComponentHub = componentHub;
             MailHub.Settings = MailSettings.Read(pluginContext?.Settings);
+            MailHub.Imap = ImapSettings.Read(pluginContext?.Settings);
         }
 
         /// <summary>
@@ -68,7 +71,11 @@ namespace KleeneStar.Mail
                 if (settings is not null)
                 {
                     // an operator editing the file changes the mail server without a restart
-                    _settingsWatch = ChangeToken.OnChange(settings.GetReloadToken, () => MailHub.Settings = MailSettings.Read(settings));
+                    _settingsWatch = ChangeToken.OnChange(settings.GetReloadToken, () =>
+                    {
+                        MailHub.Settings = MailSettings.Read(settings);
+                        MailHub.Imap = ImapSettings.Read(settings);
+                    });
                 }
 
                 if (!MailHub.Settings.IsConfigured)
@@ -79,7 +86,9 @@ namespace KleeneStar.Mail
                 // only a running host sends; a test that runs the plugin has no host
                 if (MailHub.ComponentHub is not null)
                 {
+                    MailHub.InboundMailManager.Connect();
                     _worker = new MailWorker();
+                    _inboundWorker = new InboundWorker();
                 }
             }
             catch (Exception ex)
@@ -96,6 +105,8 @@ namespace KleeneStar.Mail
             _settingsWatch?.Dispose();
             _worker?.Dispose();
             _worker = null;
+            _inboundWorker?.Dispose();
+            _inboundWorker = null;
         }
     }
 }

@@ -27,6 +27,11 @@ namespace KleeneStar.Mail.WebMail
         /// Gets the body as plain text.
         /// </summary>
         public string Body { get; init; }
+
+        /// <summary>
+        /// Gets the address replies go to, or <c>null</c> for the sender.
+        /// </summary>
+        public string ReplyTo { get; init; }
     }
 
     /// <summary>

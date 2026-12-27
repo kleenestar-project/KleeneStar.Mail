@@ -101,6 +101,11 @@ namespace KleeneStar.Mail.WebMail
                 message.To.Add(new MailAddress(to));
             }
 
+            if (MailAddresses.IsAddress(envelope.ReplyTo))
+            {
+                message.ReplyToList.Add(new MailAddress(envelope.ReplyTo));
+            }
+
             // the same id on every attempt, so a mail that reached the server before a timeout
             // can be recognized as the same mail
             message.Headers.Add("Message-ID", $"<{envelope.Id:N}@{domain}>");
