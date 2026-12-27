@@ -164,12 +164,36 @@ namespace KleeneStar.Mail.WWW.Intake._workspacekey_
 
             var log = MailHub.InboundMailManager.GetLog(workspace.Id, 50);
 
-            panel.AddPrimary(new ControlText()
+            // the retry action stands at the end of the heading's row, above the log it acts on
+            var header = new ControlFlex
+            (
+                "mail-inbox-log-header",
+                new ControlText()
+                {
+                    Text = _ => "kleenestar.mail:inbox.log.heading",
+                    Format = _ => TypeFormatText.H5
+                }
+            )
             {
-                Text = _ => "kleenestar.mail:inbox.log.heading",
-                Format = _ => TypeFormatText.H5,
+                Layout = _ => TypeLayoutFlex.Default,
+                Justify = _ => TypeJustifiedFlex.Between,
                 Margin = _ => new PropertySpacingMargin(PropertySpacing.Space.None, PropertySpacing.Space.None, PropertySpacing.Space.Four, PropertySpacing.Space.Two)
-            });
+            };
+
+            if (log.Any(Retry.Offers))
+            {
+                var retryUri = CoreHub.GetUri<Retry>()?.BindParameters(keyParameter);
+
+                header.Add(new ControlButton("mail-inbox-retry-open")
+                {
+                    Text = _ => "kleenestar.mail:inbox.retry.button",
+                    Icon = _ => new IconPaperPlane(),
+                    BackgroundColor = _ => new PropertyColorButton(TypeColorButton.Primary),
+                    PrimaryAction = _ => new ActionModal("modal-form", retryUri, TypeModalSize.Large)
+                });
+            }
+
+            panel.AddPrimary(header);
 
             if (log.Count == 0)
             {
@@ -226,21 +250,6 @@ namespace KleeneStar.Mail.WWW.Intake._workspacekey_
             }
 
             panel.AddPrimary(table);
-
-            if (!log.Any(Retry.Offers))
-            {
-                return;
-            }
-
-            var retryUri = CoreHub.GetUri<Retry>()?.BindParameters(keyParameter);
-
-            panel.AddPrimary(new ControlButton("mail-inbox-retry-open")
-            {
-                Text = _ => "kleenestar.mail:inbox.retry.button",
-                Icon = _ => new IconPaperPlane(),
-                BackgroundColor = _ => new PropertyColorButton(TypeColorButton.Primary),
-                PrimaryAction = _ => new ActionModal("modal-form", retryUri, TypeModalSize.Large)
-            });
         }
 
         /// <summary>
