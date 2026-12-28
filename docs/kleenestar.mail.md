@@ -68,6 +68,12 @@ outbox with the source `notification`. It is available only while a server is co
 or the server, *Profile → Notifications* shows no e-mail switches; stored choices are kept and apply again.
 Password reset mail is not affected, it uses WebExpress's `WebExpress:Email`.
 
+## Sharing by mail
+
+The *Share* dialog of an object sends through the same sender (`INotificationMailSender`), one
+mail per recipient. What it holds and who receives it is described in `kleenestar.object.md`
+(*Share*); the subject carries `[KEY]`, so a reply reaches the object like any other.
+
 ## Administration
 
 *Settings → System → Mail* (`/settings/mail`) is for administrators (`MailAuthorization`, fail
