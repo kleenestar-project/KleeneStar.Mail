@@ -602,6 +602,8 @@ namespace KleeneStar.Mail.WebManager
             var values = new List<(Field Field, string Value)>();
             var assignee = default(Guid?);
 
+            using var held = ObjectWriteRules.HoldUnique(@class.Id);
+
             // the mail is judged by its mapping before anything is written: a refused one leaves
             // no trace
             try
@@ -646,7 +648,7 @@ namespace KleeneStar.Mail.WebManager
                         continue;
                     }
 
-                    if (field.Unique && ModelHub.IsValueTaken(field.Id, value, mail.ObjectId ?? Guid.Empty))
+                    if (ObjectWriteRules.IsTaken(field, value, mail.ObjectId ?? Guid.Empty))
                     {
                         throw new ImportException("unique", field.Name, value);
                     }
@@ -718,6 +720,8 @@ namespace KleeneStar.Mail.WebManager
                 }
             }
 
+            // the values are written; the files need not keep other writers waiting
+            held?.Dispose();
             Attach(message, id, actor, mail.Received);
 
             return (InboundMailState.Processed, null);
